@@ -25,10 +25,23 @@ class LatestNoticeWidget extends Widget implements HasActions, HasForms
 
     public function getLatestHolidayNoticeProperty(): ?Holiday
     {
+        // dd(now()->subDays(7)->toDateString(6));
+
         return Holiday::query()
+            ->whereDate('notice_date', '>=', now()->subDays(6))
+            ->whereDate('notice_date', '<', now())
             ->where('status', 1)
             ->latest()
             ->first();
+        // $data = Holiday::query()
+        //     ->whereDate('notice_date', '>=', now()->subDays(6))
+        //     ->whereDate('notice_date', '<', now())
+        //     ->where('status', 1)
+        //     ->latest()
+        //     // ->first();
+        //     ->get();
+
+        // dd($data);
     }
 
     public function viewHolidayNoticeAction(): Action
@@ -39,7 +52,7 @@ class LatestNoticeWidget extends Widget implements HasActions, HasForms
             ->link()
             ->color('primary')
             ->modalHeading(fn() => $this->latestHolidayNotice?->title ?? 'Holiday Notice Details')
-            ->modalSubmitAction(false) // শুধু দেখার জন্য তাই Submit বাটন বন্ধ রাখা হলো
+            ->modalSubmitAction(false)
             ->modalCancelActionLabel('Close')
             ->modalContent(fn(): View => view(
                 'filament.resources.holidays.widgets.notice-modal-content',
