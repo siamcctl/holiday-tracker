@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Holidays\Tables;
 
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -13,6 +14,8 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 
 class HolidaysTable
 {
@@ -105,13 +108,66 @@ class HolidaysTable
             ->recordActions([
                 EditAction::make()
                     ->iconButton(),
-                DeleteAction::make()
-                    ->iconButton()
+                // DeleteAction::make()
+                //     ->iconButton()
             ])
             ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                // BulkActionGroup::make([
+                //     DeleteBulkAction::make(),
+                // ]),
+
+                BulkAction::make('pending')
+                    ->button()
+                    ->requiresConfirmation()
+                    ->action(function (Collection $records) {
+
+                        // $approvedRecords = $records->filter(function (Model $record) {
+                        //     return $record->status == 1;
+                        // });
+
+                        // // $records->update(['status', 1]);     // error
+                        // // $records->toQuery()->update(['status' => 0]);   // working
+                        // // $records->each->update(['status' => 0]);    // working
+
+                        // $approvedRecords->each->update(['status' => 0]);
+                        $records->each->update(['status' => 0]);
+                    })
+                    ->successNotificationTitle('Approved successfully!!')
+                    ->deselectRecordsAfterCompletion(),
+                BulkAction::make('approve')
+                    ->button()
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->action(function (Collection $records) {
+
+                        // $records = $records->filter(function (Model $record) {
+                        //     return $record->status == 0;
+                        // });
+
+                        // $pendingRecords->each->update(['status' => 1]);
+                        $records->each->update(['status' => 1]);
+                    })
+                    ->successNotificationTitle('Approved successfully!!')
+                    ->deselectRecordsAfterCompletion(),
+                BulkAction::make('rejected')
+                    ->button()
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->action(function (Collection $records) {
+
+                        // $pendingRecords = $records->filter(function (Model $record) {
+                        //     return $record->status == 0;
+                        // });
+
+                        // $pendingRecords->each->update(['status' => 2]);
+                        $records->each->update(['status' => 2]);
+                    })
+                    ->successNotificationTitle('Approved successfully!!')
+                    ->deselectRecordsAfterCompletion(),
             ]);
+        // ->checkIfRecordIsSelectableUsing(
+        //     // fn(Model $record): bool => $record->status != 2,     // (only = Rejected)
+        //     fn(Model $record): bool => $record->status == 0,
+        // );
     }
 }
