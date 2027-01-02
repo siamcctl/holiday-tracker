@@ -141,13 +141,6 @@ class JobHiringForm
                     ->columnSpanFull()
                     ->columns(2)
                     ->schema([
-                        // Select::make('created_by_type')
-                        //     ->label('Type (created by)')
-                        //     ->options([
-                        //         'manager' => 'Manager',
-                        //         'hr' => 'HR',
-                        //     ])
-                        //     ->required(),
 
                         Select::make('manager_status')
                             ->label('Manager (status)')
@@ -159,18 +152,8 @@ class JobHiringForm
                             ])
                             ->default(0)
                             ->live()
-                            ->afterStateUpdated(function (Set $set, $state): void {
-                                if ($state == '1') {
-                                    $set('approved_by_manager', auth()->id());
-                                } else {
-                                    $set('approved_by_manager', null);
-                                }
-                            })
                             ->disabled(function (?Model $record): bool {
                                 $user = auth()->user();
-
-                                // info($user->can('ManagerStatus:JobHiring'));
-                                // info('Result: ' . ($user->can('ManagerStatus:JobHiring') ? 'TRUE' : 'FALSE'));
 
                                 if (!$user->can('ManagerStatus:JobHiring')) {
                                     return true;
@@ -185,10 +168,7 @@ class JobHiringForm
                                 }
 
                                 // Approved & Rejected (manager)
-                                if ($record->approved_by_manager && $record->manager_status == 1) {
-                                    return true;
-                                }
-                                if ($record->manager_status == 3) {
+                                if ($record->manager_status == 1 || $record->manager_status == 3) {
                                     return true;
                                 }
 
@@ -206,10 +186,7 @@ class JobHiringForm
                                 }
 
                                 // Approved & Rejected (manager)
-                                if ($record->approved_by_manager && $record->manager_status == 1) {
-                                    return false;
-                                }
-                                if ($record->manager_status == 3) {
+                                if ($record->manager_status == 1 || $record->manager_status == 3) {
                                     return false;
                                 }
 
@@ -225,13 +202,6 @@ class JobHiringForm
                             ])
                             ->default(0)
                             ->live()
-                            ->afterStateUpdated(function (Set $set, $state): void {
-                                if ($state == '1') {
-                                    $set('approved_by_hr', auth()->id());
-                                } else {
-                                    $set('approved_by_hr', null);
-                                }
-                            })
                             ->disabled(function (?Model $record): bool {
                                 $user = auth()->user();
 
@@ -248,10 +218,7 @@ class JobHiringForm
                                 }
 
                                 // Approved & Rejected (hr)
-                                if ($record->approved_by_hr && $record->hr_status == 1) {
-                                    return true;
-                                }
-                                if ($record->hr_status == 3) {
+                                if ($record->hr_status == 1 || $record->hr_status == 3) {
                                     return true;
                                 }
 
@@ -274,10 +241,7 @@ class JobHiringForm
                                 }
 
                                 // Approved & Rejected (hr)
-                                if ($record->approved_by_hr && $record->hr_status == 1) {
-                                    return false;
-                                }
-                                if ($record->hr_status == 3) {
+                                if ($record->hr_status == 1 || $record->hr_status == 3) {
                                     return false;
                                 }
                                 // Approved (manager)
@@ -321,14 +285,11 @@ class JobHiringForm
                                     return false;
                                 }
 
-
                                 // Approved & Rejected (hr)
-                                if ($record->approved_by_admin && $record->admin_status == 1) {
+                                if ($record->admin_status == 1 || $record->admin_status == 3) {
                                     return true;
                                 }
-                                if ($record->admin_status == 3) {
-                                    return true;
-                                }
+
                                 // Approved (manager)
                                 if ($record->hr_status == 1) {
                                     return false;
@@ -339,19 +300,18 @@ class JobHiringForm
                             ->dehydrated(function (?Model $record): bool {
                                 $user = auth()->user();
 
-                                if (!$user->can('Admin:JobHiring')) {
-                                    return true;
+                                if (!$user->can('AdminStatus:JobHiring')) {
+                                    return false;
                                 }
+
+                                // dd($user->can('AdminStatus:JobHiring') ?? 'FALSE');
 
                                 if (!$record || $user->hasRole('super_admin')) {
                                     return true;
                                 }
 
                                 // Approved & Rejected (hr)
-                                if ($record->approved_by_admin && $record->admin_status == 1) {
-                                    return false;
-                                }
-                                if ($record->admin_status == 3) {
+                                if ($record->admin_status == 1 || $record->admin_status == 3) {
                                     return false;
                                 }
                                 // Approved (manager)
@@ -376,17 +336,10 @@ class JobHiringForm
 
 
 
-                Hidden::make('approved_by_manager'),
-                // ->visible(false),
-                Hidden::make('approved_by_hr'),
-                // ->hidden(),
-                Hidden::make('approved_by_admin'),
-                // ->hidden(),
+                // Hidden::make('approved_by_manager'),
+                // Hidden::make('approved_by_hr'),
+                // Hidden::make('approved_by_admin'),
 
-                //
-                // DateTimePicker::make('submitted_at'),
-                // DateTimePicker::make('approved_at'),
-                // DateTimePicker::make('closed_at'),
             ]);
     }
 }

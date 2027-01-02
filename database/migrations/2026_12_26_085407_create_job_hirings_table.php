@@ -45,19 +45,45 @@ return new class extends Migration
             $table->string('created_by_type')->nullable();
             $table->unsignedInteger('created_by');
 
-            $table->unsignedInteger('approved_by_manager')->nullable();
-            $table->unsignedInteger('approved_by_hr')->nullable();
-            $table->unsignedInteger('approved_by_admin')->nullable();
+            // Don't need for current planning
+            // $table->unsignedInteger('approved_by_manager')->nullable();
+            // $table->unsignedInteger('approved_by_hr')->nullable();
+            // $table->unsignedInteger('approved_by_admin')->nullable();
 
             // $table->unsignedTinyInteger('status')->default(0)->index();
             $table->unsignedTinyInteger('manager_status')->default(0)->index();
             $table->unsignedTinyInteger('hr_status')->default(0)->index();
             $table->unsignedTinyInteger('admin_status')->default(0)->index();
 
-            // confuse
-            $table->timestamp('submitted_at')->nullable();
-            $table->timestamp('approved_at')->nullable();
-            $table->timestamp('closed_at')->nullable();
+            // Manager Status Tracking Columns
+            $table->unsignedBigInteger('manager_pending_by')->nullable();
+            $table->timestamp('manager_pending_at')->nullable();
+            $table->unsignedBigInteger('manager_approved_by')->nullable();
+            $table->timestamp('manager_approved_at')->nullable();
+            $table->unsignedBigInteger('manager_on_hold_by')->nullable();
+            $table->timestamp('manager_on_hold_at')->nullable();
+            $table->unsignedBigInteger('manager_rejected_by')->nullable();
+            $table->timestamp('manager_rejected_at')->nullable();
+
+            // HR Status Tracking Columns
+            $table->unsignedBigInteger('hr_pending_by')->nullable();
+            $table->timestamp('hr_pending_at')->nullable();
+            $table->unsignedBigInteger('hr_approved_by')->nullable();
+            $table->timestamp('hr_approved_at')->nullable();
+            $table->unsignedBigInteger('hr_on_hold_by')->nullable();
+            $table->timestamp('hr_on_hold_at')->nullable();
+            $table->unsignedBigInteger('hr_rejected_by')->nullable();
+            $table->timestamp('hr_rejected_at')->nullable();
+
+            // Admin Status Tracking Columns
+            $table->unsignedBigInteger('admin_pending_by')->nullable();
+            $table->timestamp('admin_pending_at')->nullable();
+            $table->unsignedBigInteger('admin_approved_by')->nullable();
+            $table->timestamp('admin_approved_at')->nullable();
+            $table->unsignedBigInteger('admin_on_hold_by')->nullable();
+            $table->timestamp('admin_on_hold_at')->nullable();
+            $table->unsignedBigInteger('admin_rejected_by')->nullable();
+            $table->timestamp('admin_rejected_at')->nullable();
 
             $table->timestamps();
             $table->softDeletes();

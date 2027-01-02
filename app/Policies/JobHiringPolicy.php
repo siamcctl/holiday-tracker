@@ -11,7 +11,7 @@ use Illuminate\Auth\Access\HandlesAuthorization;
 class JobHiringPolicy
 {
     use HandlesAuthorization;
-    
+
     public function viewAny(AuthUser $authUser): bool
     {
         return $authUser->can('ViewAny:JobHiring');
@@ -24,6 +24,10 @@ class JobHiringPolicy
 
     public function create(AuthUser $authUser): bool
     {
+        if ($authUser->hasRole('admin')) {
+            return false;
+        }
+
         return $authUser->can('Create:JobHiring');
     }
 
@@ -71,5 +75,4 @@ class JobHiringPolicy
     {
         return $authUser->can('Reorder:JobHiring');
     }
-
 }
